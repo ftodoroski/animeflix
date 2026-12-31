@@ -78,6 +78,10 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://animeflix-frontend-.*\.vercel\.app$",
+]
+
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
@@ -85,6 +89,8 @@ CSRF_TRUSTED_ORIGINS = [
         'http://localhost:8080,http://127.0.0.1:8080'
     ).split(',')
     if origin.strip()
+] + [
+    "https://*.vercel.app",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
