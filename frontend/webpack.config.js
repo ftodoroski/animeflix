@@ -1,4 +1,5 @@
 const path = require('path');
+const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
 
@@ -36,7 +37,15 @@ module.exports = {
         }),
         new Dotenv({
             systemvars: true,
+            silent: true,
         }),
+        ...(process.env.API_BASE_URL
+            ? [
+                new webpack.DefinePlugin({
+                    'process.env.API_BASE_URL': JSON.stringify(process.env.API_BASE_URL),
+                }),
+            ]
+            : []),
     ],
     devtool: 'eval-source-map',
     resolve: {
