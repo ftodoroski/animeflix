@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://duckdns.org*"
+      "destination": "https://animeflix-api.duckdns.org/api/:path*"
     },
     {
       "source": "/(.*)",
