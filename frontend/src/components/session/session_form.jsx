@@ -36,10 +36,13 @@ const SessionForm = () => {
         setDemoNotice(true);
     };
 
-    const loginAsDemoUser = (e) => {
+    const loginAsDemoUser = async (e) => {
         e.preventDefault();
 
-        dispatch(loginSuccess(DEMO_CREDENTIALS)).then(() => navigate('/profiles'));
+        const action = await dispatch(loginSuccess(DEMO_CREDENTIALS));
+        if (loginSuccess.fulfilled.match(action)) {
+            navigate('/profiles');
+        }
     };
 
     const renderAuthRedirect = () => {

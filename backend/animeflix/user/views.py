@@ -34,12 +34,12 @@ class CreateUserView(CreateAPIView):
     queryset = get_user_model().objects.all()
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
-    authentication_classes = [TokenAuthentication, SessionAuthentication]
+    authentication_classes = []
 
 
 class LoginUserView(ObtainAuthToken):
     permission_classes = [AllowAny]
-    authentication_classes = [TokenAuthentication, SessionAuthentication]
+    authentication_classes = []
     serializer_class = AuthTokenSerializer
 
     def post(self, request, *args, **kwargs):
