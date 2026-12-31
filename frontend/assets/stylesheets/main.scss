@@ -185,12 +185,11 @@ body {
         background-image: url('../images/background.png');
         content: "";
         display: block;
-        height: 100vh;
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
         opacity: 0.5;
-        position: absolute;
+        position: fixed;
         inset: 0;
         z-index: -1;
         filter: blur(3px);
@@ -204,7 +203,7 @@ body {
     font-weight: bold;
     position: relative;
     top: 25vh;
-    padding: 0 2rem;
+    padding: 3rem 2rem 4rem;
 
     button {
         background-color: #E50914;
