@@ -24,7 +24,7 @@ const Footer = () => {
             <ul className="footer__links">
                 <li>
                     <a
-                        href="https://github.com"
+                        href="https://github.com/ftodoroski"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
@@ -33,7 +33,7 @@ const Footer = () => {
                 </li>
                 <li>
                     <a
-                        href="https://linkedin.com"
+                        href="https://www.linkedin.com/in/filip-todoroski-03b94b18a"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
@@ -42,7 +42,7 @@ const Footer = () => {
                 </li>
                 <li>
                     <a
-                        href="https://github.com"
+                        href="https://github.com/ftodoroski/animeflix"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
