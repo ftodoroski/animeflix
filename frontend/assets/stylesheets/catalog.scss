@@ -1,0 +1,189 @@
+@import './breakpoints';
+
+.catalog-page {
+    min-height: 100vh;
+    padding: clamp(5rem, 6.5vw, 6.5rem) 4% 4rem;
+    box-sizing: border-box;
+    color: #fff;
+
+    @include respond-max($bp-tablet) {
+        padding-top: 4.75rem;
+    }
+}
+
+.catalog-header {
+    margin: clamp(1.25rem, 2vw, 2rem) 0;
+
+    &__bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+
+        @include respond-max($bp-tablet) {
+            gap: 1rem;
+        }
+    }
+
+    &__title {
+        font-size: clamp(1.5rem, 2.2vw, 2.125rem);
+        font-weight: 700;
+        margin: 0;
+    }
+}
+
+/* Genres dropdown */
+.catalog-genre-dropdown {
+    position: relative;
+
+    &__trigger {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background-color: #000;
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        padding: 0.4rem 0.9rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    }
+
+    &__caret {
+        border-left: 0.3125rem solid transparent;
+        border-right: 0.3125rem solid transparent;
+        border-top: 0.3125rem solid #fff;
+    }
+
+    &__menu {
+        position: absolute;
+        top: calc(100% + 0.25rem);
+        left: 0;
+        z-index: 20;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(8.125rem, 1fr));
+        gap: 0.35rem 1rem;
+        background-color: rgba(0, 0, 0, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 0.75rem 1rem;
+        margin: 0;
+        list-style: none;
+
+        @include respond-max($bp-tablet) {
+            grid-template-columns: repeat(2, minmax(8.5rem, 1fr));
+        }
+    }
+
+    &__item {
+        font-size: 0.9rem;
+        color: #fff;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover,
+        &.is-active {
+            text-decoration: underline;
+        }
+    }
+}
+
+/* Responsive Netflix Catalog Grid (matches Browse row density) */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(1.75rem, 3.2vw, 3.25rem) clamp(0.35rem, 0.45vw, 0.5rem);
+
+    @media (max-width: 1399px) {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1099px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 849px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.catalog-grid-item {
+    position: relative;
+    width: 100%;
+    z-index: 1;
+}
+
+/* Bare-bones skeleton card placeholder */
+.catalog-skeleton-card .boxart-container {
+    background-color: #222;
+}
+
+/* Search zero-results state */
+.catalog-empty-state-container {
+    text-align: center;
+    margin-top: clamp(3rem, 5vw, 5rem);
+    padding: 0 1rem;
+
+    .catalog-empty-state {
+        display: inline-block;
+        text-align: left;
+        color: #fff;
+        font-size: 1rem;
+        line-height: 1.5;
+
+        p {
+            margin: 1rem 0;
+        }
+
+        ul {
+            padding-left: 2.5rem;
+        }
+    }
+}
+
+/* Random sequential staggered load (/latest) */
+@keyframes catalog-card-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.catalog-stagger-card {
+    opacity: 0;
+    animation: catalog-card-fade-in 320ms ease-out forwards;
+}
+
+/* Single-row Netflix like pulsate loader while thumbnails finish loading */
+@keyframes pulsateAnimation {
+    0% {
+        background-color: #1a1a1a;
+    }
+
+    25% {
+        background-color: #333;
+    }
+
+    50% {
+        background-color: #1a1a1a;
+    }
+
+    100% {
+        background-color: #1a1a1a;
+    }
+}
+
+.catalog-placeholder-tile .boxart-container {
+    background-color: #1a1a1a;
+    animation-duration: 3.6s;
+    animation-iteration-count: infinite;
+    animation-name: pulsateAnimation;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+}
