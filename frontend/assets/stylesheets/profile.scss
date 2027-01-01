@@ -12,6 +12,24 @@
     }
 }
 
+@keyframes profilePulsateAnimation {
+    0% {
+        background-color: #1a1a1a;
+    }
+
+    25% {
+        background-color: #333;
+    }
+
+    50% {
+        background-color: #1a1a1a;
+    }
+
+    100% {
+        background-color: #1a1a1a;
+    }
+}
+
 .profile-page-header {
     position: fixed;
     top: 0;
@@ -75,7 +93,7 @@
     position: relative;
     width: clamp(6.5rem, 10vw, 11.25rem);
 
-    &:hover:not(.profile--disabled) {
+    &:hover:not(.profile--disabled):not(.profile--placeholder) {
         cursor: pointer;
 
         .profile-icon::after {
@@ -97,6 +115,29 @@
 
         .profile-icon-add {
             background-color: transparent;
+        }
+    }
+
+    &.profile--placeholder {
+        cursor: default;
+        pointer-events: none;
+
+        .profile-icon--placeholder,
+        .profile-name-placeholder {
+            background-color: #1a1a1a;
+            animation-duration: 3.6s;
+            animation-iteration-count: infinite;
+            animation-name: profilePulsateAnimation;
+            animation-timing-function: ease-in-out;
+            animation-fill-mode: both;
+        }
+
+        .profile-name-placeholder {
+            display: block;
+            width: 72%;
+            height: 1.15em;
+            margin: 0.85em auto 0.65em;
+            border-radius: 0.25rem;
         }
     }
 }

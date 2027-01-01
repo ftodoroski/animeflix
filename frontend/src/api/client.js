@@ -34,9 +34,11 @@ export const attachApiInterceptors = (store) => {
                     localStorage.removeItem('authToken');
                 }
             }
-            const normalized = normalizeApiError(error);
-            if (normalized.isGlobal && store?.dispatch) {
-                store.dispatch(setAppError(normalized.message));
+            if (!error?.config?.skipGlobalError) {
+                const normalized = normalizeApiError(error);
+                if (normalized.isGlobal && store?.dispatch) {
+                    store.dispatch(setAppError(normalized.message));
+                }
             }
             return Promise.reject(error);
         }

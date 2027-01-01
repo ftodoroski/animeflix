@@ -138,11 +138,7 @@ const NavBar = () => {
         setIsHovering(false);
 
         dispatch(setCurrentProfile(profile));
-        dispatch(fetchWatchlistPrograms(profile.id)).finally(() => {
-            if (location.pathname !== '/browse') {
-                navigate('/browse');
-            }
-        });
+        dispatch(fetchWatchlistPrograms(profile.id));
     };
 
     const openAccountMenu = () => {

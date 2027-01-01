@@ -11,7 +11,11 @@ import WatchlistRemovalNotice from '../modals/alerts/watchlist_removal_notice';
 
 import { selectAllPrograms } from '../../features/entities/programs_slice';
 import { selectAllGenres } from '../../features/entities/genres_slice';
-import { selectWatchlist } from '../../features/entities/watchlist_slice';
+import {
+    clearLastRemovedWatchlistItem,
+    selectLastRemovedWatchlistItem,
+    selectWatchlist,
+} from '../../features/entities/watchlist_slice';
 import { selectAreProgramsLoading } from '../../features/ui/loading_slice';
 import {
     selectCardAnchor,
@@ -41,6 +45,7 @@ const CatalogPage = ({ pageType }) => {
     const programs = useSelector(selectAllPrograms);
     const genres = useSelector(selectAllGenres);
     const watchlist = useSelector(selectWatchlist);
+    const lastRemovedWatchlistItem = useSelector(selectLastRemovedWatchlistItem);
     const areProgramsLoading = useSelector(selectAreProgramsLoading);
 
     const isModalOverlayOpen = useSelector(selectIsMediaOverlayOpen);
@@ -50,9 +55,6 @@ const CatalogPage = ({ pageType }) => {
 
     const { closeDetailsView, loadDetailsOnPageMount } = useEntityFocus();
     const hasInitializedJbvRef = useRef(false);
-
-    const [removedWatchlistItem, setRemovedWatchlistItem] = useState(null);
-    const prevWatchlistRef = useRef(watchlist);
 
     const [isBatchReady, setIsBatchReady] = useState(false);
     const loadedImageIdsRef = useRef(new Set());
@@ -77,35 +79,28 @@ const CatalogPage = ({ pageType }) => {
         debounceMs: 1000,
     });
 
+    const removedWatchlistItem = useMemo(() => {
+        if (pageType !== 'watchlist' || !lastRemovedWatchlistItem) return null;
+
+        const matchedProgram = programsList.find(
+            (p) => p.id === lastRemovedWatchlistItem.programId
+        );
+        const title = lastRemovedWatchlistItem.title || matchedProgram?.title;
+
+        if (!title) return null;
+
+        return {
+            id: lastRemovedWatchlistItem.programId,
+            title,
+            timestamp: lastRemovedWatchlistItem.timestamp,
+        };
+    }, [pageType, lastRemovedWatchlistItem, programsList]);
+
     useEffect(() => {
-        const prevList = prevWatchlistRef.current;
-        prevWatchlistRef.current = watchlist;
-
-        if (pageType !== 'watchlist') return;
-        if (!Array.isArray(prevList) || prevList.length <= watchlist.length) return;
-
-        const currentIds = new Set(
-            watchlist.map((item) => item.program_id ?? item.id)
-        );
-        const removedEntry = prevList.find(
-            (item) => !currentIds.has(item.program_id ?? item.id)
-        );
-
-        if (removedEntry) {
-            const lookupId = removedEntry.program_id ?? removedEntry.id;
-            const matchedProgram =
-                (removedEntry.title ? removedEntry : null) ||
-                programsList.find((p) => p.id === lookupId);
-
-            if (matchedProgram?.title) {
-                setRemovedWatchlistItem({
-                    id: matchedProgram.id,
-                    title: matchedProgram.title,
-                    timestamp: Date.now(),
-                });
-            }
+        if (pageType !== 'watchlist' && lastRemovedWatchlistItem) {
+            dispatch(clearLastRemovedWatchlistItem());
         }
-    }, [watchlist, pageType, programsList]);
+    }, [pageType, lastRemovedWatchlistItem, dispatch]);
 
     useEffect(() => {
         if (programsList.length === 0) return;
@@ -325,7 +320,7 @@ const CatalogPage = ({ pageType }) => {
             {pageType === 'watchlist' && (
                 <WatchlistRemovalNotice
                     removedItem={removedWatchlistItem}
-                    onDismiss={() => setRemovedWatchlistItem(null)}
+                    onDismiss={() => dispatch(clearLastRemovedWatchlistItem())}
                 />
             )}
         </main>

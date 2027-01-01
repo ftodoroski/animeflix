@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import '../../../assets/stylesheets/profile.scss';
@@ -13,21 +13,27 @@ import { currentProfile } from '../../features/auth/auth_slice.js';
 import { fetchAllPrograms } from '../../utils/programs_api_util';
 import { fetchGenres } from '../../utils/genres_api_util';
 import { fetchWatchlistPrograms } from '../../utils/watchlist_api_util';
-import { selectAllProfiles } from '../../features/entities/profiles_slice.js';
+import {
+    selectAllProfiles,
+    selectAreProfilesLoading,
+} from '../../features/entities/profiles_slice.js';
 import { selectAllPrograms } from '../../features/entities/programs_slice.js';
 import { selectAllGenres } from '../../features/entities/genres_slice.js';
 
 const MAX_PROFILES = 3;
+const PLACEHOLDER_PROFILE_COUNT = 4;
 
 const ProfilePage = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const profiles = useSelector(selectAllProfiles);
+    const areProfilesLoading = useSelector(selectAreProfilesLoading);
     const programs = useSelector(selectAllPrograms);
     const genres = useSelector(selectAllGenres);
     const dispatch = useDispatch();
 
     const [actionNotice, setActionNotice] = useState(null);
+    const hasRequestedProfilesRef = useRef(false);
 
     const triggerNotice = useCallback((message) => {
         setActionNotice({ message, timestamp: Date.now() });
@@ -46,8 +52,11 @@ const ProfilePage = () => {
     }, []);
 
     useEffect(() => {
-        if (profiles.length === 0) dispatch(fetchAllProfiles());
-    }, [profiles, dispatch]);
+        if (profiles.length === 0 && !hasRequestedProfilesRef.current) {
+            hasRequestedProfilesRef.current = true;
+            dispatch(fetchAllProfiles());
+        }
+    }, [profiles.length, dispatch]);
 
     const selectProfile = (e, profile) => {
         e.preventDefault();
@@ -93,29 +102,55 @@ const ProfilePage = () => {
         );
     };
 
-    const renderProfiles = (profiles, { createProfile }) => {
+    const renderProfilePlaceholders = () => (
+        <ul className='profile-list' aria-busy='true' aria-label='Loading profiles'>
+            {Array.from({ length: PLACEHOLDER_PROFILE_COUNT }).map((_, idx) => {
+                const delayStyle = { animationDelay: `${idx * 180}ms` };
+                return (
+                    <li key={idx} className='profile profile--placeholder'>
+                        <div
+                            className='profile-icon profile-icon--placeholder'
+                            style={delayStyle}
+                        />
+                        <span
+                            className='profile-name-placeholder'
+                            style={delayStyle}
+                        />
+                    </li>
+                );
+            })}
+        </ul>
+    );
+
+    const isInitialLoading = areProfilesLoading && profiles.length === 0;
+
+    const renderProfiles = () => {
         return (
             <section key='profiles-view' className='profile-form'>
                 <div className='watching'>Who's watching?</div>
-                <ul className='profile-list'>
-                    {profiles.map((profile, i) => {
-                        return (
-                            <li
-                                key={profile.id ?? i}
-                                className='profile'
-                                value={profile.id}
-                                onClick={(e) => selectProfile(e, profile)}
-                            >
-                                <div
-                                    className='profile-icon'
-                                    style={{ backgroundImage: `url('${BACKGROUNDS[i]}')` }}
-                                />
-                                <span className='profile-name'>{profile.name}</span>
-                            </li>
-                        );
-                    })}
-                    {createProfile()}
-                </ul>
+                {isInitialLoading ? (
+                    renderProfilePlaceholders()
+                ) : (
+                    <ul className='profile-list'>
+                        {profiles.map((profile, i) => {
+                            return (
+                                <li
+                                    key={profile.id ?? i}
+                                    className='profile'
+                                    value={profile.id}
+                                    onClick={(e) => selectProfile(e, profile)}
+                                >
+                                    <div
+                                        className='profile-icon'
+                                        style={{ backgroundImage: `url('${BACKGROUNDS[i]}')` }}
+                                    />
+                                    <span className='profile-name'>{profile.name}</span>
+                                </li>
+                            );
+                        })}
+                        {createProfile()}
+                    </ul>
+                )}
                 <button className='manage' onClick={toggleProfileView}>
                     Manage Profiles
                 </button>
@@ -123,32 +158,36 @@ const ProfilePage = () => {
         );
     };
 
-    const renderManageProfiles = (profiles, { createProfile }) => {
+    const renderManageProfiles = () => {
         return (
             <section key='manage-profiles-view' className='profile-form'>
                 <div className='watching'>Manage Profiles:</div>
-                <ul className='profile-list'>
-                    {profiles.map((profile, i) => {
-                        return (
-                            <li
-                                key={profile.id ?? i}
-                                className='profile'
-                                value={profile.id}
-                                onClick={() => dispatch(openModal({ type: 'editProfile', profile, icon: i }))}
-                            >
-                                <div
-                                    className='profile-icon'
-                                    style={{ backgroundImage: `url('${BACKGROUNDS[i]}')` }}
+                {isInitialLoading ? (
+                    renderProfilePlaceholders()
+                ) : (
+                    <ul className='profile-list'>
+                        {profiles.map((profile, i) => {
+                            return (
+                                <li
+                                    key={profile.id ?? i}
+                                    className='profile'
+                                    value={profile.id}
+                                    onClick={() => dispatch(openModal({ type: 'editProfile', profile, icon: i }))}
                                 >
-                                    <div className='edit-mode' />
-                                    <PencilIcon />
-                                </div>
-                                <span className='profile-name'>{profile.name}</span>
-                            </li>
-                        );
-                    })}
-                    {createProfile()}
-                </ul>
+                                    <div
+                                        className='profile-icon'
+                                        style={{ backgroundImage: `url('${BACKGROUNDS[i]}')` }}
+                                    >
+                                        <div className='edit-mode' />
+                                        <PencilIcon />
+                                    </div>
+                                    <span className='profile-name'>{profile.name}</span>
+                                </li>
+                            );
+                        })}
+                        {createProfile()}
+                    </ul>
+                )}
                 <button className='done' onClick={toggleProfileView}>
                     Done
                 </button>
@@ -158,8 +197,8 @@ const ProfilePage = () => {
 
     const profileView =
         location.pathname === '/profiles'
-            ? renderProfiles(profiles, { createProfile })
-            : renderManageProfiles(profiles, { createProfile });
+            ? renderProfiles()
+            : renderManageProfiles();
 
     return (
         <>

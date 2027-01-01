@@ -1,7 +1,10 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { fetchAllProfiles, createProfile, modifyProfile, deleteProfile } from '../../utils/profiles_api_util';
 
-const initialState = [];
+const initialState = {
+    items: [],
+    isLoading: false,
+};
 
 const sortProfilesOldestFirst = (profiles) => {
     if (!Array.isArray(profiles)) return [];
@@ -21,20 +24,27 @@ const profilesSlice = createSlice({
     },
     extraReducers: (builder) => {
         builder
-            .addCase(fetchAllProfiles.fulfilled, (_, action) => {
-                return sortProfilesOldestFirst(action.payload);
+            .addCase(fetchAllProfiles.pending, (state) => {
+                state.isLoading = true;
+            })
+            .addCase(fetchAllProfiles.fulfilled, (state, action) => {
+                state.items = sortProfilesOldestFirst(action.payload);
+                state.isLoading = false;
+            })
+            .addCase(fetchAllProfiles.rejected, (state) => {
+                state.isLoading = false;
             })
             .addCase(createProfile.fulfilled, (state, action) => {
-                return sortProfilesOldestFirst([...state, action.payload]);
+                state.items = sortProfilesOldestFirst([...state.items, action.payload]);
             })
             .addCase(modifyProfile.fulfilled, (state, action) => {
-                return state.map((profile) =>
+                state.items = state.items.map((profile) =>
                     profile.id == action.payload.id ? action.payload : profile
                 );
             })
             .addCase(deleteProfile.fulfilled, (state, action) => {
                 const profileId = action.payload;
-                return state.filter((profile) => profile.id != profileId);
+                state.items = state.items.filter((profile) => profile.id != profileId);
             });
     },
 });
@@ -42,4 +52,5 @@ const profilesSlice = createSlice({
 export const { logoutUserProfiles } = profilesSlice.actions;
 export default profilesSlice.reducer;
 
-export const selectAllProfiles = (state) => state.entities?.profiles ?? [];
+export const selectAllProfiles = (state) => state.entities?.profiles?.items ?? [];
+export const selectAreProfilesLoading = (state) => Boolean(state.entities?.profiles?.isLoading);
